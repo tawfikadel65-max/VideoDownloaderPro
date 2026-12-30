@@ -10,8 +10,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: unzip android.zip -d project
-      - run: gradle -p project assembleDebug
+      - run: echo "$KEYSTORE_B64" | base64 -d > project/app/release.p12
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      - run: gradle -p project assembleRelease
+        env:
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: VideoDownloaderPro-APK
-          path: project/app/build/outputs/apk/debug/*.apk
+          path: project/app/build/outputs/apk/release/*.apk
